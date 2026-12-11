@@ -1,0 +1,58 @@
+{% extends "layouts/base_public.html" %}
+{% block title %}DineFlow – Smart Restaurant Management & Reservation{% endblock %}
+
+{% block content %}
+<section class="df-hero">
+  <span class="df-badge" style="background:rgba(217,154,69,0.2);color:#F7D39C;margin-bottom:12px;">
+    Multi-Restaurant SaaS Platform
+  </span>
+  <h1 class="df-display mb-3">Reserve smarter. Order effortlessly. Run your floor in real time.</h1>
+  <p class="mb-4">
+    DineFlow connects diners with curated restaurants through instant table allocation, QR dine-in ordering, and real-time operations.
+  </p>
+  <div class="d-flex flex-column flex-sm-row gap-2">
+    <a href="{{ url_for('auth.register') }}" class="btn-df-accent df-mobile-full">Explore as Customer</a>
+    <a href="{{ url_for('auth.register_restaurant') }}" class="btn-df-secondary df-mobile-full" style="background:rgba(255,255,255,0.1);color:#FAF9F6;border-color:rgba(255,255,255,0.28);">Register Your Restaurant</a>
+  </div>
+</section>
+
+<section class="mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="df-h2 m-0">Approved Restaurants</h2>
+    <span class="df-small tabular-nums">{{ featured_restaurants|length }} live</span>
+  </div>
+
+  {% if featured_restaurants %}
+    <div class="row g-3">
+      {% for r in featured_restaurants %}
+        {% set cover = (r.images | selectattr('is_cover') | list | first) %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="df-card df-card-hover h-100" style="overflow:hidden;">
+            {% if cover %}
+              <img src="{{ cover.image_url }}" alt="{{ r.name }}" style="width:100%;height:150px;object-fit:cover;">
+            {% endif %}
+            <div class="df-card-body d-flex flex-column h-100">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h3 class="df-h3 m-0">{{ r.name }}</h3>
+                <span class="df-badge df-badge-success">Live</span>
+              </div>
+              <p class="df-small mb-2">{{ r.city }} &bull; {{ r.address }}</p>
+              <p class="text-muted small flex-grow-1">{{ r.description or 'Curated dining experience with live table reservations.' }}</p>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="df-small tabular-nums">Rating: {{ "%.1f"|format(r.avg_rating or 0) }} ({{ r.total_reviews }})</span>
+                <span class="df-badge df-badge-neutral">Tables Ready</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="df-empty">
+      <p class="mb-2 fw-semibold">No approved restaurants yet</p>
+      <p class="df-small mb-3">Register a restaurant or run the seed script to populate demo data.</p>
+      <a href="{{ url_for('auth.register_restaurant') }}" class="btn-df-primary">Register Restaurant</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

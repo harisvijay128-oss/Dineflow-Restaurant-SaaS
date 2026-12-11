@@ -1,0 +1,36 @@
+/* Mobile: 320px - 767px */
+@media (max-width: 767px) {
+  .df-display { font-size: 1.625rem; }
+  .df-hero { padding: var(--space-6) var(--space-4); }
+  .btn-df-primary, .btn-df-accent, .btn-df-secondary {
+    min-height: 44px;
+  }
+  .df-mobile-full { width: 100%; }
+  .df-toast-stack { left: var(--space-3); right: var(--space-3); max-width: none; }
+}
+
+/* Mobile + Tablet sidebar drawer */
+@media (max-width: 1023px) {
+  .df-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-md);
+  }
+  .df-sidebar.is-open {
+    transform: translateX(0);
+  }
+}
+
+/* Tablet: 768px - 1023px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .df-container { padding: 0 var(--space-6); }
+}
+
+/* Desktop: 1024px+ */
+@media (min-width: 1024px) {
+  .df-container { padding: 0 var(--space-6); }
+  .df-hero { padding: var(--space-12) var(--space-8); }
+  .df-dash-content { padding: var(--space-6); }
+}

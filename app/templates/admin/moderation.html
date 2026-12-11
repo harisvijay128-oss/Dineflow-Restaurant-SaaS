@@ -1,0 +1,53 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}Review Moderation – Super Admin{% endblock %}
+{% block page_heading %}Review Moderation Queue{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('admin.dashboard') }}" class="df-sidebar-link">Overview</a>
+  <a href="{{ url_for('admin.restaurants') }}" class="df-sidebar-link">Restaurants</a>
+  <a href="{{ url_for('admin.users') }}" class="df-sidebar-link">Users</a>
+  <a href="{{ url_for('admin.moderation') }}" class="df-sidebar-link active">Moderation</a>
+{% endblock %}
+
+{% block content %}
+<div class="df-card">
+  <div class="df-card-body">
+    {% if reviews %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr class="df-label">
+              <th>Rating</th>
+              <th>Comment</th>
+              <th>Sentiment</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rv in reviews %}
+              <tr>
+                <td class="fw-semibold tabular-nums">&#9733; {{ rv.rating }}/5</td>
+                <td class="small">{{ rv.comment or '(No text)' }}</td>
+                <td><span class="df-badge df-badge-neutral">{{ rv.sentiment_label or '-' }}</span></td>
+                <td><span class="df-badge df-badge-{{ 'success' if rv.moderation_status == 'VISIBLE' else 'warning' }}">{{ rv.moderation_status }}</span></td>
+                <td class="text-end">
+                  <form method="post" action="{{ url_for('admin.update_review_status', review_id=rv.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="{{ 'HIDDEN' if rv.moderation_status == 'VISIBLE' else 'VISIBLE' }}">
+                    <button type="submit" class="btn-df-secondary py-1 px-2" style="min-height:30px;font-size:12px;">
+                      {{ 'Hide' if rv.moderation_status == 'VISIBLE' else 'Restore' }}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="df-empty">No reviews in the moderation queue yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

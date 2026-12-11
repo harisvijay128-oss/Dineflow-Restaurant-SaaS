@@ -1,0 +1,31 @@
+{% extends "layouts/base_auth.html" %}
+{% block title %}Sign In – DineFlow{% endblock %}
+
+{% block content %}
+<h1 class="df-h1 mb-1">Welcome back</h1>
+<p class="df-small mb-4">Sign in to manage bookings, orders, or your restaurant dashboard.</p>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.email.label(class="form-label df-label") }}
+    {{ form.email(class="form-control df-input", placeholder="you@example.com") }}
+    {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ form.password.label(class="form-label df-label") }}
+    {{ form.password(class="form-control df-input", placeholder="Enter your password") }}
+    {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="form-check mb-4">
+    {{ form.remember(class="form-check-input") }}
+    {{ form.remember.label(class="form-check-label small") }}
+  </div>
+  {{ form.submit(class="btn-df-primary w-100") }}
+</form>
+
+<div class="mt-4 pt-3 border-top text-center df-small">
+  New diner? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create customer account</a><br>
+  Restaurant owner? <a href="{{ url_for('auth.register_restaurant') }}" class="fw-semibold">Register your restaurant</a>
+</div>
+{% endblock %}

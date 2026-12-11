@@ -1,0 +1,151 @@
+/* Buttons */
+.btn-df-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background-color: var(--brand-primary);
+  color: var(--text-on-brand);
+  border: 1px solid var(--brand-primary);
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  min-height: 40px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.btn-df-primary:hover {
+  background-color: var(--brand-primary-hover);
+  color: var(--text-on-brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-df-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background-color: var(--accent-amber);
+  color: #242A27;
+  border: 1px solid var(--accent-amber);
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  min-height: 40px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.btn-df-accent:hover {
+  background-color: var(--accent-amber-hover);
+  color: #242A27;
+}
+
+.btn-df-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: var(--text-body);
+  font-weight: 500;
+  min-height: 40px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+.btn-df-secondary:hover {
+  background-color: var(--bg-subtle);
+  color: var(--brand-primary);
+}
+
+/* Cards */
+.df-card {
+  background-color: var(--bg-surface);
+  border: var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+.df-card-hover:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.df-card-body { padding: var(--space-4); }
+
+/* Form Controls */
+.df-input, .form-control.df-input, .form-select.df-input {
+  background-color: var(--bg-surface);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  padding: 9px 12px;
+  min-height: 42px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.df-input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(23, 61, 50, 0.12);
+  outline: none;
+}
+
+/* Status Badges */
+.df-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.df-badge-success { background: var(--color-success-soft); color: var(--color-success); }
+.df-badge-warning { background: var(--color-warning-soft); color: #8F6214; }
+.df-badge-error { background: var(--color-error-soft); color: var(--color-error); }
+.df-badge-info { background: var(--color-info-soft); color: var(--color-info); }
+.df-badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+
+/* Toast / Flash Container */
+.df-toast-stack {
+  position: fixed;
+  top: 72px;
+  right: var(--space-4);
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 360px;
+}
+.df-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: var(--border-subtle);
+  border-left: 4px solid var(--brand-primary);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-body);
+}
+.df-toast.success { border-left-color: var(--color-success); }
+.df-toast.error { border-left-color: var(--color-error); }
+.df-toast.warning { border-left-color: var(--color-warning); }
+.df-toast.info { border-left-color: var(--color-info); }
+
+/* Empty State */
+.df-empty {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px dashed rgba(36, 42, 39, 0.16);
+  border-radius: var(--radius-md);
+}

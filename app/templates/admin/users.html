@@ -1,0 +1,55 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}Users – Super Admin{% endblock %}
+{% block page_heading %}Users Management{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('admin.dashboard') }}" class="df-sidebar-link">Overview</a>
+  <a href="{{ url_for('admin.restaurants') }}" class="df-sidebar-link">Restaurants</a>
+  <a href="{{ url_for('admin.users') }}" class="df-sidebar-link active">Users</a>
+  <a href="{{ url_for('admin.moderation') }}" class="df-sidebar-link">Moderation</a>
+{% endblock %}
+
+{% block content %}
+<div class="df-card">
+  <div class="df-card-body">
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr class="df-label">
+            <th>User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ u.full_name }}</div>
+                <div class="df-small">{{ u.email }}</div>
+              </td>
+              <td><span class="df-badge df-badge-neutral">{{ u.role_name }}</span></td>
+              <td>
+                <span class="df-badge df-badge-{{ 'success' if u.is_active else 'error' }}">
+                  {{ 'ACTIVE' if u.is_active else 'SUSPENDED' }}
+                </span>
+              </td>
+              <td class="text-end">
+                {% if u.id != current_user.id %}
+                  <form method="post" action="{{ url_for('admin.toggle_user_active', user_id=u.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-df-secondary py-1 px-2" style="min-height:30px;font-size:12px;">
+                      {{ 'Suspend' if u.is_active else 'Activate' }}
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

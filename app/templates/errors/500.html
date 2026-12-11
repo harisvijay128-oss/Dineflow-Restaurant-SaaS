@@ -1,0 +1,9 @@
+{% extends "layouts/base_public.html" %}
+{% block title %}500 Server Error – DineFlow{% endblock %}
+{% block content %}
+<div class="df-empty my-5">
+  <h1 class="df-h1 mb-2">500 – Unexpected Error</h1>
+  <p class="df-small mb-3">Something went wrong on our side. Please try again shortly.</p>
+  <a href="{{ url_for('main.index') }}" class="btn-df-primary">Return Home</a>
+</div>
+{% endblock %}

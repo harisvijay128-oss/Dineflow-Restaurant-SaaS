@@ -1,0 +1,43 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}Business Hours – {{ restaurant.name }}{% endblock %}
+{% block page_heading %}Business Hours{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('restaurant.dashboard') }}" class="df-sidebar-link">Overview</a>
+  <a href="{{ url_for('restaurant.profile') }}" class="df-sidebar-link">Profile &amp; Map</a>
+  <a href="{{ url_for('restaurant.hours') }}" class="df-sidebar-link active">Business Hours</a>
+  <a href="{{ url_for('menu.index') }}" class="df-sidebar-link">Menu Management</a>
+  <a href="{{ url_for('tables.index') }}" class="df-sidebar-link">Tables &amp; QR</a>
+{% endblock %}
+
+{% block content %}
+<form method="post" class="df-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="df-card-body">
+    <div class="table-responsive">
+      <table class="table align-middle mb-3">
+        <thead>
+          <tr class="df-label">
+            <th>Day</th>
+            <th>Open</th>
+            <th>Close</th>
+            <th>Closed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for day in days %}
+            {% set h = existing.get(loop.index0) %}
+            <tr>
+              <td class="fw-semibold">{{ day }}</td>
+              <td><input type="time" name="open_{{ loop.index0 }}" class="form-control df-input tabular-nums" value="{{ h.open_time.strftime('%H:%M') if h else '11:00' }}"></td>
+              <td><input type="time" name="close_{{ loop.index0 }}" class="form-control df-input tabular-nums" value="{{ h.close_time.strftime('%H:%M') if h else '23:00' }}"></td>
+              <td><input type="checkbox" name="closed_{{ loop.index0 }}" class="form-check-input" {% if h and h.is_closed %}checked{% endif %}></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button type="submit" class="btn-df-primary">Save Operating Hours</button>
+  </div>
+</form>
+{% endblock %}

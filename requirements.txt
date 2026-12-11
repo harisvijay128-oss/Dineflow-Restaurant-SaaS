@@ -1,0 +1,28 @@
+# Core Flask Stack
+Flask>=3.1.0
+Flask-SQLAlchemy>=3.1.1
+Flask-Migrate>=4.0.7
+Flask-Login>=0.6.3
+Flask-WTF>=1.2.2
+email-validator>=2.2.0
+Werkzeug>=3.1.0
+python-dotenv>=1.0.1
+
+# Database Driver (MySQL 8)
+PyMySQL>=1.1.1
+cryptography>=44.0.0
+
+# Real-Time & Optional Scaling
+Flask-SocketIO>=5.4.1
+Flask-Limiter>=3.9.2
+
+# Utilities
+qrcode[pil]>=8.0
+Pillow>=11.0.0
+
+# Payments (Test/Prod)
+razorpay>=1.4.2
+
+# Testing
+pytest>=8.3.4
+pytest-flask>=1.3.0

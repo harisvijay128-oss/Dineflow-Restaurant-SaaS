@@ -1,0 +1,43 @@
+{% extends "layouts/base_auth.html" %}
+{% block title %}Create Account – DineFlow{% endblock %}
+
+{% block content %}
+<h1 class="df-h1 mb-1">Create customer account</h1>
+<p class="df-small mb-4">Discover restaurants, book tables instantly, and track your orders.</p>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.full_name.label(class="form-label df-label") }}
+    {{ form.full_name(class="form-control df-input", placeholder="Your full name") }}
+    {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ form.email.label(class="form-label df-label") }}
+    {{ form.email(class="form-control df-input", placeholder="you@example.com") }}
+    {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ form.phone.label(class="form-label df-label") }}
+    {{ form.phone(class="form-control df-input", placeholder="Optional mobile number") }}
+    {% for error in form.phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="row g-2 mb-4">
+    <div class="col-12 col-sm-6">
+      {{ form.password.label(class="form-label df-label") }}
+      {{ form.password(class="form-control df-input", placeholder="Min 8 characters") }}
+      {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-sm-6">
+      {{ form.confirm_password.label(class="form-label df-label") }}
+      {{ form.confirm_password(class="form-control df-input", placeholder="Repeat password") }}
+      {% for error in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+  {{ form.submit(class="btn-df-primary w-100") }}
+</form>
+
+<div class="mt-4 pt-3 border-top text-center df-small">
+  Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Sign in</a>
+</div>
+{% endblock %}

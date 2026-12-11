@@ -1,0 +1,100 @@
+{% extends "layouts/base_public.html" %}
+{% block title %}Discover Restaurants – DineFlow{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+  <div>
+    <h1 class="df-h1 m-0">Discover Restaurants</h1>
+    <p class="df-small m-0">Browse approved restaurants with live table booking and map discovery.</p>
+  </div>
+  <form method="get" class="d-flex gap-2 flex-wrap">
+    <input type="text" name="q" value="{{ q }}" class="form-control df-input" placeholder="Search name or cuisine" style="min-width:200px;">
+    <input type="text" name="city" value="{{ city }}" class="form-control df-input" placeholder="City" style="width:140px;">
+    <button type="submit" class="btn-df-primary">Filter</button>
+    <button type="button" id="toggleMapBtn" class="btn-df-secondary">Toggle Map</button>
+  </form>
+</div>
+
+<div id="discoveryMapWrap" class="df-card mb-4" style="overflow:hidden;">
+  <div id="discoveryMap" style="height:280px;width:100%;"></div>
+</div>
+
+{% if restaurants %}
+  <div class="row g-3">
+    {% for r in restaurants %}
+      {% set cover = (r.images | selectattr('is_cover') | list | first) %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <article class="df-card df-card-hover h-100" style="overflow:hidden;">
+          {% if cover %}
+            <img src="{{ cover.image_url }}" alt="{{ r.name }}" style="width:100%;height:150px;object-fit:cover;">
+          {% endif %}
+          <div class="df-card-body d-flex flex-column h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h2 class="df-h3 m-0">{{ r.name }}</h2>
+              <span class="df-badge df-badge-success">&#9733; {{ "%.1f"|format(r.avg_rating or 0) }}</span>
+            </div>
+            <p class="df-small mb-2">{{ r.city }} &bull; {{ r.address }}</p>
+            <p class="text-muted small flex-grow-1">{{ r.description or 'Freshly prepared dishes with instant reservations.' }}</p>
+            <div class="d-flex gap-2 pt-2 border-top">
+              <a href="{{ url_for('main.restaurant_detail', slug=r.slug) }}" class="btn-df-secondary flex-fill" style="min-height:36px;font-size:13px;">Details</a>
+              <a href="{{ url_for('reservations.reserve_page', slug=r.slug) }}" class="btn-df-primary flex-fill" style="min-height:36px;font-size:13px;">Reserve</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="df-empty">No approved restaurants matched your search.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      const wrap = document.getElementById("discoveryMapWrap");
+      const btn = document.getElementById("toggleMapBtn");
+      const points = [
+        {% for r in restaurants %}
+          {% if r.latitude and r.longitude %}
+            {
+              name: {{ r.name | tojson }},
+              city: {{ r.city | tojson }},
+              slug: {{ r.slug | tojson }},
+              lat: {{ r.latitude | float }},
+              lng: {{ r.longitude | float }}
+            },
+          {% endif %}
+        {% endfor %}
+      ];
+
+      const center = points.length ? [points[0].lat, points[0].lng] : [13.0604, 80.2496];
+      const map = L.map("discoveryMap").setView(center, 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(map);
+
+      points.forEach((p) => {
+        L.marker([p.lat, p.lng])
+          .addTo(map)
+          .bindPopup(`<strong>${p.name}</strong><br>${p.city}<br><a href="/r/${p.slug}">View Menu</a> &bull; <a href="/r/${p.slug}/reserve">Reserve</a>`);
+      });
+
+      if (points.length > 1) {
+        const bounds = L.latLngBounds(points.map(p => [p.lat, p.lng]));
+        map.fitBounds(bounds.pad(0.25));
+      }
+
+      btn.addEventListener("click", () => {
+        const hidden = wrap.style.display === "none";
+        wrap.style.display = hidden ? "block" : "none";
+        if (hidden) setTimeout(() => map.invalidateSize(), 150);
+      });
+    })();
+  </script>
+{% endblock %}

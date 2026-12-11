@@ -1,0 +1,78 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}{{ restaurant.name }} – Owner Dashboard{% endblock %}
+{% block page_heading %}{{ restaurant.name }}{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('restaurant.dashboard') }}" class="df-sidebar-link {% if request.endpoint == 'restaurant.dashboard' %}active{% endif %}">Overview</a>
+  <a href="{{ url_for('restaurant.profile') }}" class="df-sidebar-link {% if request.endpoint == 'restaurant.profile' %}active{% endif %}">Profile &amp; Map</a>
+  <a href="{{ url_for('restaurant.hours') }}" class="df-sidebar-link {% if request.endpoint == 'restaurant.hours' %}active{% endif %}">Business Hours</a>
+  <a href="{{ url_for('menu.index') }}" class="df-sidebar-link {% if request.endpoint and request.endpoint.startswith('menu.') %}active{% endif %}">Menu Management</a>
+  <a href="{{ url_for('tables.index') }}" class="df-sidebar-link {% if request.endpoint and request.endpoint.startswith('tables.') %}active{% endif %}">Tables &amp; QR</a>
+  <a href="{{ url_for('reservations.owner_reservations') }}" class="df-sidebar-link {% if request.endpoint and request.endpoint.startswith('reservations.') %}active{% endif %}">Reservations</a>
+  <a href="{{ url_for('orders.owner_orders') }}" class="df-sidebar-link {% if request.endpoint and request.endpoint.startswith('orders.') %}active{% endif %}">Orders</a>
+  <a href="{{ url_for('customers.owner_customers') }}" class="df-sidebar-link {% if request.endpoint and request.endpoint.startswith('customers.') %}active{% endif %}">Customers</a>
+  <a href="{{ url_for('reviews.owner_reviews') }}" class="df-sidebar-link {% if request.endpoint and request.endpoint.startswith('reviews.') %}active{% endif %}">Reviews &amp; AI</a>
+  <a href="{{ url_for('analytics.owner_analytics') }}" class="df-sidebar-link {% if request.endpoint and request.endpoint.startswith('analytics.') %}active{% endif %}">Analytics</a>
+{% endblock %}
+
+{% block content %}
+{% if restaurant.approval_status != 'APPROVED' %}
+  <div class="alert alert-warning d-flex justify-content-between align-items-center py-2 px-3 mb-4" style="border-radius:var(--radius-sm);">
+    <span class="small"><strong>Approval Status: {{ restaurant.approval_status }}</strong> — You can configure your profile, menu, and tables now. Public listings go live after Super Admin approval.</span>
+  </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Categories</div>
+      <div class="df-metric">{{ stats.categories }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Menu Items</div>
+      <div class="df-metric">{{ stats.menu_items }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Active Tables</div>
+      <div class="df-metric">{{ stats.tables }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Total Seats</div>
+      <div class="df-metric">{{ stats.seats }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <a href="{{ url_for('restaurant.profile') }}" class="df-card df-card-hover d-block h-100">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-1">Profile &amp; Location</h2>
+        <p class="df-small m-0">Update description, reservation rules, taxes, and Leaflet map pin.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a href="{{ url_for('menu.index') }}" class="df-card df-card-hover d-block h-100">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-1">Food Menu</h2>
+        <p class="df-small m-0">Create categories, dishes, veg/non-veg tags, prices, and availability.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a href="{{ url_for('tables.index') }}" class="df-card df-card-hover d-block h-100">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-1">Tables &amp; QR Codes</h2>
+        <p class="df-small m-0">Organize sections, seating capacities, statuses, and table QR codes.</p>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

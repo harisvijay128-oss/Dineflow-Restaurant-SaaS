@@ -1,0 +1,129 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}Profile &amp; Map – {{ restaurant.name }}{% endblock %}
+{% block page_heading %}Profile, Rules &amp; Location{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('restaurant.dashboard') }}" class="df-sidebar-link">Overview</a>
+  <a href="{{ url_for('restaurant.profile') }}" class="df-sidebar-link active">Profile &amp; Map</a>
+  <a href="{{ url_for('restaurant.hours') }}" class="df-sidebar-link">Business Hours</a>
+  <a href="{{ url_for('menu.index') }}" class="df-sidebar-link">Menu Management</a>
+  <a href="{{ url_for('tables.index') }}" class="df-sidebar-link">Tables &amp; QR</a>
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="df-card">
+  <div class="df-card-body">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        {{ form.name.label(class="form-label df-label") }}
+        {{ form.name(class="form-control df-input") }}
+      </div>
+      <div class="col-12 col-md-6">
+        {{ form.phone.label(class="form-label df-label") }}
+        {{ form.phone(class="form-control df-input") }}
+      </div>
+      <div class="col-12">
+        {{ form.description.label(class="form-label df-label") }}
+        {{ form.description(class="form-control df-input", rows="3") }}
+      </div>
+      <div class="col-12 col-md-6">
+        {{ form.address.label(class="form-label df-label") }}
+        {{ form.address(class="form-control df-input") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.city.label(class="form-label df-label") }}
+        {{ form.city(class="form-control df-input") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.postal_code.label(class="form-label df-label") }}
+        {{ form.postal_code(class="form-control df-input") }}
+      </div>
+      <div class="col-12 col-md-6">
+        {{ form.cuisine_tags.label(class="form-label df-label") }}
+        {{ form.cuisine_tags(class="form-control df-input", placeholder="South Indian, Coastal, Continental") }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label df-label" for="coverImage">Cover Photo (JPG/PNG/WEBP)</label>
+        <input type="file" name="cover_image" id="coverImage" accept=".jpg,.jpeg,.png,.webp" class="form-control df-input">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label df-label d-block">Pin Restaurant Location (Click map)</label>
+        <div id="dfLocationMap" style="height:260px;border-radius:var(--radius-md);border:var(--border-subtle);"></div>
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.latitude.label(class="form-label df-label") }}
+        {{ form.latitude(class="form-control df-input tabular-nums", id="latInput") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.longitude.label(class="form-label df-label") }}
+        {{ form.longitude(class="form-control df-input tabular-nums", id="lngInput") }}
+      </div>
+
+      <div class="col-6 col-md-3">
+        {{ form.default_reservation_duration_min.label(class="form-label df-label") }}
+        {{ form.default_reservation_duration_min(class="form-control df-input tabular-nums") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.buffer_time_min.label(class="form-label df-label") }}
+        {{ form.buffer_time_min(class="form-control df-input tabular-nums") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.min_guests.label(class="form-label df-label") }}
+        {{ form.min_guests(class="form-control df-input tabular-nums") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.max_guests.label(class="form-label df-label") }}
+        {{ form.max_guests(class="form-control df-input tabular-nums") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.tax_percent.label(class="form-label df-label") }}
+        {{ form.tax_percent(class="form-control df-input tabular-nums") }}
+      </div>
+      <div class="col-6 col-md-3">
+        {{ form.delivery_fee.label(class="form-label df-label") }}
+        {{ form.delivery_fee(class="form-control df-input tabular-nums") }}
+      </div>
+
+      <div class="col-12 d-flex flex-wrap gap-4 pt-2">
+        <div class="form-check">{{ form.auto_confirm_reservations(class="form-check-input") }} {{ form.auto_confirm_reservations.label(class="form-check-label small") }}</div>
+        <div class="form-check">{{ form.supports_dine_in(class="form-check-input") }} {{ form.supports_dine_in.label(class="form-check-label small") }}</div>
+        <div class="form-check">{{ form.supports_takeaway(class="form-check-input") }} {{ form.supports_takeaway.label(class="form-check-label small") }}</div>
+        <div class="form-check">{{ form.supports_delivery(class="form-check-input") }} {{ form.supports_delivery.label(class="form-check-label small") }}</div>
+      </div>
+
+      <div class="col-12 pt-2">
+        {{ form.submit(class="btn-df-primary") }}
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      const latInput = document.getElementById("latInput");
+      const lngInput = document.getElementById("lngInput");
+      const startLat = parseFloat(latInput.value) || 13.0827;
+      const startLng = parseFloat(lngInput.value) || 80.2707;
+      const map = L.map("dfLocationMap").setView([startLat, startLng], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(map);
+      let marker = L.marker([startLat, startLng]).addTo(map);
+      map.on("click", (e) => {
+        const { lat, lng } = e.latlng;
+        marker.setLatLng([lat, lng]);
+        latInput.value = lat.toFixed(6);
+        lngInput.value = lng.toFixed(6);
+      });
+    })();
+  </script>
+{% endblock %}

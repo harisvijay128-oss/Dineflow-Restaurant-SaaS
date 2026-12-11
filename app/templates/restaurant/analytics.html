@@ -1,0 +1,96 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}Analytics – {{ restaurant.name }}{% endblock %}
+{% block page_heading %}Analytics &amp; Performance{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('restaurant.dashboard') }}" class="df-sidebar-link">Overview</a>
+  <a href="{{ url_for('restaurant.profile') }}" class="df-sidebar-link">Profile &amp; Map</a>
+  <a href="{{ url_for('restaurant.hours') }}" class="df-sidebar-link">Business Hours</a>
+  <a href="{{ url_for('menu.index') }}" class="df-sidebar-link">Menu Management</a>
+  <a href="{{ url_for('tables.index') }}" class="df-sidebar-link">Tables &amp; QR</a>
+  <a href="{{ url_for('reservations.owner_reservations') }}" class="df-sidebar-link">Reservations</a>
+  <a href="{{ url_for('orders.owner_orders') }}" class="df-sidebar-link">Orders</a>
+  <a href="{{ url_for('reviews.owner_reviews') }}" class="df-sidebar-link">Reviews &amp; AI</a>
+  <a href="{{ url_for('analytics.owner_analytics') }}" class="df-sidebar-link active">Analytics</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Revenue</div>
+      <div class="df-metric">&#8377;{{ "%.2f"|format(summary.total_revenue) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Total Orders</div>
+      <div class="df-metric">{{ summary.total_orders }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Avg Order Value</div>
+      <div class="df-metric">&#8377;{{ "%.2f"|format(summary.avg_order_value) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="df-kpi">
+      <div class="df-label mb-1">Reservations</div>
+      <div class="df-metric">{{ summary.total_reservations }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="df-card h-100">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-3">Reservation Status Distribution</h2>
+        <canvas id="resStatusChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="df-card h-100">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-3">Top Ordered Dishes</h2>
+        <canvas id="topDishesChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    const resData = {{ summary.reservation_status_breakdown | tojson }};
+    const resLabels = Object.keys(resData);
+    new Chart(document.getElementById("resStatusChart"), {
+      type: "doughnut",
+      data: {
+        labels: resLabels.length ? resLabels : ["No data"],
+        datasets: [{
+          data: resLabels.length ? Object.values(resData) : [1],
+          backgroundColor: ["#173D32", "#D99A45", "#27845B", "#477DA8", "#C84B4B", "#A8B9A6"]
+        }]
+      },
+      options: { plugins: { legend: { position: "bottom" } } }
+    });
+
+    const dishes = {{ summary.top_dishes | tojson }};
+    new Chart(document.getElementById("topDishesChart"), {
+      type: "bar",
+      data: {
+        labels: dishes.length ? dishes.map(d => d.name) : ["No orders yet"],
+        datasets: [{
+          label: "Units Ordered",
+          data: dishes.length ? dishes.map(d => d.qty) : [0],
+          backgroundColor: "#173D32"
+        }]
+      },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+  </script>
+{% endblock %}

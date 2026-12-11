@@ -1,0 +1,73 @@
+/* DineFlow Design System Tokens — 60:30:10 Rule */
+:root {
+  /* 60% Neutral Surfaces */
+  --bg-canvas: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F0EC;
+
+  /* 30% Brand & Structure */
+  --brand-primary: #173D32;
+  --brand-primary-hover: #102B23;
+  --brand-sage: #A8B9A6;
+  --text-primary: #242A27;
+  --text-secondary: #56605B;
+  --text-muted: #707974;
+  --text-on-brand: #FAF9F6;
+
+  /* 10% Accent */
+  --accent-amber: #D99A45;
+  --accent-amber-hover: #C68A38;
+  --accent-amber-soft: rgba(217, 154, 69, 0.14);
+
+  /* Semantic Feedback */
+  --color-success: #27845B;
+  --color-success-soft: rgba(39, 132, 91, 0.12);
+  --color-warning: #D69A36;
+  --color-warning-soft: rgba(214, 154, 54, 0.14);
+  --color-error: #C84B4B;
+  --color-error-soft: rgba(200, 75, 75, 0.12);
+  --color-info: #477DA8;
+  --color-info-soft: rgba(71, 125, 168, 0.12);
+
+  /* Typography */
+  --font-heading: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --text-display: 2rem;
+  --text-h1: 1.5rem;
+  --text-h2: 1.25rem;
+  --text-h3: 1rem;
+  --text-body: 0.875rem;
+  --text-small: 0.75rem;
+  --text-metric: 1.375rem;
+
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Refined Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Borders & Subtle Elevation */
+  --border-subtle: 1px solid rgba(36, 42, 39, 0.09);
+  --border-strong: 1px solid rgba(36, 42, 39, 0.18);
+  --shadow-sm: 0 1px 2px rgba(23, 61, 50, 0.05);
+  --shadow-md: 0 6px 20px rgba(23, 61, 50, 0.08);
+
+  /* Layout Dimensions */
+  --container-max: 1280px;
+  --sidebar-width: 240px;
+  --topbar-height: 56px;
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
+}

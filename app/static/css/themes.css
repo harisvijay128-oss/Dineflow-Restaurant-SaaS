@@ -1,0 +1,32 @@
+/* Dark Mode Theme Overrides */
+[data-theme="dark"] {
+  --bg-canvas: #121715;
+  --bg-surface: #1A221F;
+  --bg-subtle: #222C28;
+
+  --brand-primary: #2B6655;
+  --brand-primary-hover: #357A66;
+  --brand-sage: #6C8072;
+  --text-primary: #F1F0EC;
+  --text-secondary: #B7C1BC;
+  --text-muted: #8E9A94;
+  --text-on-brand: #FAF9F6;
+
+  --border-subtle: 1px solid rgba(250, 249, 246, 0.10);
+  --border-strong: 1px solid rgba(250, 249, 246, 0.18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .df-navbar {
+  background: rgba(18, 23, 21, 0.92);
+}
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] .df-brand {
+  color: var(--text-primary);
+}
+[data-theme="dark"] .df-badge-warning {
+  color: #F0C26E;
+}

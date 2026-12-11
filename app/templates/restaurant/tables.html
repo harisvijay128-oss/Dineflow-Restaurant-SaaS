@@ -1,0 +1,113 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}Tables &amp; QR – {{ restaurant.name }}{% endblock %}
+{% block page_heading %}Tables, Floor Plan &amp; QR{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('restaurant.dashboard') }}" class="df-sidebar-link">Overview</a>
+  <a href="{{ url_for('restaurant.profile') }}" class="df-sidebar-link">Profile &amp; Map</a>
+  <a href="{{ url_for('restaurant.hours') }}" class="df-sidebar-link">Business Hours</a>
+  <a href="{{ url_for('menu.index') }}" class="df-sidebar-link">Menu Management</a>
+  <a href="{{ url_for('tables.index') }}" class="df-sidebar-link active">Tables &amp; QR</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-4">
+    <div class="df-card h-100">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-3">Add Section</h2>
+        <form method="post" action="{{ url_for('tables.create_section') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label df-label">Section Name</label>
+            <input type="text" name="name" class="form-control df-input" placeholder="e.g., Indoor, Patio, Rooftop" required>
+          </div>
+          <button type="submit" class="btn-df-primary w-100">Add Section</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="df-card h-100">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-3">Add Dining Table</h2>
+        <form method="post" action="{{ url_for('tables.create_table') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-2">
+            <div class="col-6 col-md-3">
+              <label class="form-label df-label">Table No.</label>
+              <input type="text" name="table_number" class="form-control df-input" placeholder="T1" required>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label df-label">Seats</label>
+              <input type="number" min="1" max="30" name="capacity" class="form-control df-input tabular-nums" value="4" required>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label df-label">Section</label>
+              <select name="section_id" class="form-select df-input">
+                <option value="">Default</option>
+                {% for s in sections %}
+                  <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label df-label">Type</label>
+              <select name="table_type" class="form-select df-input">
+                <option value="STANDARD">Standard</option>
+                <option value="BOOTH">Booth</option>
+                <option value="WINDOW">Window</option>
+                <option value="OUTDOOR">Outdoor</option>
+                <option value="PRIVATE">Private</option>
+              </select>
+            </div>
+            <div class="col-12 pt-1">
+              <button type="submit" class="btn-df-primary">Add Table</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-3 align-items-center mb-3 df-small">
+  <span><strong>Legend:</strong></span>
+  <span class="df-badge df-badge-success">&#9679; Available</span>
+  <span class="df-badge df-badge-error">&#9632; Occupied</span>
+  <span class="df-badge df-badge-warning">&#9687; Cleaning</span>
+  <span class="df-badge df-badge-neutral">&#9675; Inactive</span>
+</div>
+
+{% if tables %}
+  <div class="df-floor-grid">
+    {% for t in tables %}
+      {% set cls = 'is-occupied' if t.operational_status == 'OCCUPIED' else ('is-cleaning' if t.operational_status == 'CLEANING' else ('is-inactive' if t.operational_status == 'INACTIVE' else '')) %}
+      <div class="df-table-tile {{ cls }}">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-bold">{{ t.table_number }}</span>
+          <span class="df-small tabular-nums">{{ t.capacity }} seats</span>
+        </div>
+        <div class="df-small">{{ t.section.name if t.section else 'Main' }} &bull; {{ t.table_type.title() }}</div>
+        <div>
+          {% set b = 'success' if t.operational_status == 'AVAILABLE' else ('error' if t.operational_status == 'OCCUPIED' else ('warning' if t.operational_status == 'CLEANING' else 'neutral')) %}
+          <span class="df-badge df-badge-{{ b }}">{{ t.operational_status }}</span>
+        </div>
+        <form method="post" action="{{ url_for('tables.update_status', table_id=t.id) }}" class="d-flex gap-1 mt-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="status" class="form-select form-select-sm df-input" style="min-height:30px;padding:2px 6px;font-size:11px;" aria-label="Status for {{ t.table_number }}">
+            {% for st in ['AVAILABLE', 'OCCUPIED', 'CLEANING', 'INACTIVE'] %}
+              <option value="{{ st }}" {% if t.operational_status == st %}selected{% endif %}>{{ st.title() }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-df-secondary px-2 py-0" style="min-height:30px;font-size:11px;">Set</button>
+        </form>
+        <a href="{{ url_for('tables.table_qr', table_id=t.id) }}" target="_blank" class="df-small fw-semibold">View QR Code</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="df-empty">No dining tables configured yet.</div>
+{% endif %}
+{% endblock %}

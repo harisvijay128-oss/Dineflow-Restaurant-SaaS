@@ -1,0 +1,52 @@
+{% extends "layouts/base_public.html" %}
+{% block title %}My Orders – DineFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="df-h1 m-0">My Orders</h1>
+  <a href="{{ url_for('main.restaurants') }}" class="btn-df-primary" style="min-height:36px;">Order Food</a>
+</div>
+
+{% if orders %}
+  <div class="row g-3">
+    {% for o in orders %}
+      <div class="col-12 col-md-6">
+        <div class="df-card h-100">
+          <div class="df-card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="fw-bold tabular-nums">{{ o.order_code }}</div>
+                <div class="df-small tabular-nums">{{ o.created_at.strftime('%Y-%m-%d %H:%M') }} &bull; {{ o.order_type.replace('_', '-') }}</div>
+              </div>
+              <span class="df-badge df-badge-info">{{ o.status }}</span>
+            </div>
+            <ul class="list-unstyled df-small mb-2">
+              {% for i in o.items %}
+                <li class="d-flex justify-content-between tabular-nums">
+                  <span>{{ i.quantity }}&times; {{ i.item_name_snapshot }}</span>
+                  <span>&#8377;{{ "%.2f"|format(i.line_total) }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <span class="fw-bold tabular-nums">Total: &#8377;{{ "%.2f"|format(o.total_amount) }}</span>
+              <span class="df-badge df-badge-{{ 'success' if o.payment_status == 'PAID' else 'warning' }}">{{ o.payment_status }}</span>
+            </div>
+            {% if o.status in ['PLACED', 'CONFIRMED'] %}
+              <form method="post" action="{{ url_for('orders.cancel_my_order', order_id=o.id) }}" class="mt-2" onsubmit="return confirm('Cancel this order?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-df-secondary" style="min-height:32px;font-size:12px;color:var(--color-error);">Cancel Order</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="df-empty">
+    <p class="fw-semibold mb-2">No orders yet</p>
+    <a href="{{ url_for('main.restaurants') }}" class="btn-df-primary">Browse Restaurants</a>
+  </div>
+{% endif %}
+{% endblock %}

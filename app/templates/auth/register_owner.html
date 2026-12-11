@@ -1,0 +1,62 @@
+{% extends "layouts/base_auth.html" %}
+{% block title %}Register Restaurant – DineFlow{% endblock %}
+
+{% block content %}
+<h1 class="df-h1 mb-1">Partner with DineFlow</h1>
+<p class="df-small mb-4">Register your restaurant for isolated table, menu, and order management.</p>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.full_name.label(class="form-label df-label") }}
+    {{ form.full_name(class="form-control df-input", placeholder="Owner full name") }}
+    {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-sm-6">
+      {{ form.email.label(class="form-label df-label") }}
+      {{ form.email(class="form-control df-input", placeholder="owner@restaurant.com") }}
+      {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-sm-6">
+      {{ form.phone.label(class="form-label df-label") }}
+      {{ form.phone(class="form-control df-input", placeholder="+91 9876543210") }}
+      {% for error in form.phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+  <div class="mb-3">
+    {{ form.restaurant_name.label(class="form-label df-label") }}
+    {{ form.restaurant_name(class="form-control df-input", placeholder="e.g., Sage & Ember Bistro") }}
+    {% for error in form.restaurant_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-sm-5">
+      {{ form.city.label(class="form-label df-label") }}
+      {{ form.city(class="form-control df-input", placeholder="Chennai") }}
+      {% for error in form.city.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-sm-7">
+      {{ form.address.label(class="form-label df-label") }}
+      {{ form.address(class="form-control df-input", placeholder="Street, area") }}
+      {% for error in form.address.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+  <div class="row g-2 mb-4">
+    <div class="col-12 col-sm-6">
+      {{ form.password.label(class="form-label df-label") }}
+      {{ form.password(class="form-control df-input", placeholder="Min 8 characters") }}
+      {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-sm-6">
+      {{ form.confirm_password.label(class="form-label df-label") }}
+      {{ form.confirm_password(class="form-control df-input", placeholder="Repeat password") }}
+      {% for error in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+  {{ form.submit(class="btn-df-primary w-100") }}
+</form>
+
+<div class="mt-4 pt-3 border-top text-center df-small">
+  Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Sign in</a>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "layouts/base_public.html" %}
+{% block title %}Reserve at {{ restaurant.name }} – DineFlow{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('main.restaurant_detail', slug=restaurant.slug) }}" class="df-small">&larr; Back to {{ restaurant.name }}</a>
+  <h1 class="df-h1 mt-1 mb-0">Reserve a Table</h1>
+  <p class="df-small">{{ restaurant.address }}, {{ restaurant.city }}</p>
+</div>
+
+<form method="post" id="dfReserveForm" data-restaurant-id="{{ restaurant.id }}" class="df-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="table_id" id="selectedTableId" value="">
+  <div class="df-card-body">
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-sm-4">
+        <label class="form-label df-label" for="resDate">Date</label>
+        <input type="date" id="resDate" name="booking_date" class="form-control df-input tabular-nums" value="{{ default_date }}" required>
+      </div>
+      <div class="col-6 col-sm-4">
+        <label class="form-label df-label" for="resTime">Start Time</label>
+        <input type="time" id="resTime" name="start_time" class="form-control df-input tabular-nums" value="19:00" required>
+      </div>
+      <div class="col-6 col-sm-4">
+        <label class="form-label df-label" for="resGuests">Guests</label>
+        <input type="number" id="resGuests" name="guest_count" min="{{ restaurant.min_guests }}" max="{{ restaurant.max_guests }}" value="2" class="form-control df-input tabular-nums" required>
+      </div>
+    </div>
+
+    <div id="availabilityStatus" class="mb-3"></div>
+
+    <div class="mb-3">
+      <span class="form-label df-label d-block">Allocation Method</span>
+      <div class="d-flex flex-wrap gap-3">
+        <label class="form-check-label d-flex align-items-center gap-2 small">
+          <input type="radio" name="allocation_method" id="methodAuto" value="AUTO" checked class="form-check-input">
+          Automatic Best-Fit Allocation (Recommended)
+        </label>
+        <label class="form-check-label d-flex align-items-center gap-2 small">
+          <input type="radio" name="allocation_method" id="methodSpecific" value="SPECIFIC" class="form-check-input">
+          Choose a Specific Table
+        </label>
+      </div>
+    </div>
+
+    <div id="specificTablePanel" class="mb-3" style="display:none;">
+      <label class="form-label df-label d-block">Select an Available Table</label>
+      <div id="availableTablesGrid" class="d-flex flex-wrap gap-2"></div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label df-label" for="specialRequests">Special Requests (Optional)</label>
+      <textarea id="specialRequests" name="special_requests" rows="2" class="form-control df-input" placeholder="Anniversary, window seat, dietary note..."></textarea>
+    </div>
+
+    <button type="submit" class="btn-df-primary df-mobile-full">Confirm Reservation</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/reservations.js') }}"></script>
+{% endblock %}

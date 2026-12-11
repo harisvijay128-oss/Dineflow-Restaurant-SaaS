@@ -1,0 +1,68 @@
+{% extends "layouts/base_dashboard.html" %}
+{% block title %}Orders – {{ restaurant.name }}{% endblock %}
+{% block page_heading %}Incoming Food Orders{% endblock %}
+
+{% block sidebar_nav %}
+  <a href="{{ url_for('restaurant.dashboard') }}" class="df-sidebar-link">Overview</a>
+  <a href="{{ url_for('restaurant.profile') }}" class="df-sidebar-link">Profile &amp; Map</a>
+  <a href="{{ url_for('restaurant.hours') }}" class="df-sidebar-link">Business Hours</a>
+  <a href="{{ url_for('menu.index') }}" class="df-sidebar-link">Menu Management</a>
+  <a href="{{ url_for('tables.index') }}" class="df-sidebar-link">Tables &amp; QR</a>
+  <a href="{{ url_for('reservations.owner_reservations') }}" class="df-sidebar-link">Reservations</a>
+  <a href="{{ url_for('orders.owner_orders') }}" class="df-sidebar-link active">Orders</a>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('orders.owner_orders') }}" class="btn-df-secondary" style="min-height:32px;font-size:12px;">All</a>
+  {% for st in ['PLACED', 'CONFIRMED', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY', 'COMPLETED'] %}
+    <a href="{{ url_for('orders.owner_orders', status=st) }}" class="btn-df-secondary" style="min-height:32px;font-size:12px;">{{ st.replace('_', ' ').title() }}</a>
+  {% endfor %}
+</div>
+
+<div class="df-card">
+  <div class="df-card-body">
+    {% if orders %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr class="df-label">
+              <th>Order</th>
+              <th>Type</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th class="text-end">Advance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+              <tr>
+                <td class="fw-semibold tabular-nums">{{ o.order_code }}</td>
+                <td class="df-small">{{ o.order_type.replace('_', '-') }}</td>
+                <td class="tabular-nums fw-semibold">&#8377;{{ "%.2f"|format(o.total_amount) }}</td>
+                <td><span class="df-badge df-badge-{{ 'success' if o.payment_status == 'PAID' else 'warning' }}">{{ o.payment_status }}</span></td>
+                <td><span class="df-badge df-badge-info">{{ o.status }}</span></td>
+                <td class="text-end">
+                  {% set next_map = {'PLACED':'CONFIRMED', 'CONFIRMED':'PREPARING', 'PREPARING':'READY', 'READY': ('OUT_FOR_DELIVERY' if o.order_type == 'DELIVERY' else 'COMPLETED'), 'OUT_FOR_DELIVERY':'COMPLETED'} %}
+                  {% if o.status in next_map %}
+                    <form method="post" action="{{ url_for('orders.owner_update_status', order_id=o.id) }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="status" value="{{ next_map[o.status] }}">
+                      <button type="submit" class="btn-df-primary py-1 px-2" style="min-height:28px;font-size:11px;">
+                        Mark {{ next_map[o.status].replace('_', ' ').title() }}
+                      </button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="df-empty">No food orders received yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

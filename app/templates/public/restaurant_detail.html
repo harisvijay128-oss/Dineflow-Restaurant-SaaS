@@ -1,0 +1,118 @@
+{% extends "layouts/base_public.html" %}
+{% block title %}{{ restaurant.name }} – DineFlow{% endblock %}
+
+{% block content %}
+<section class="df-hero mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+      <span class="df-badge" style="background:rgba(217,154,69,0.22);color:#F7D39C;margin-bottom:8px;">
+        &#9733; {{ "%.1f"|format(restaurant.avg_rating or 0) }} ({{ restaurant.total_reviews }} reviews)
+      </span>
+      <h1 class="df-display mb-2">{{ restaurant.name }}</h1>
+      <p class="mb-0">{{ restaurant.address }}, {{ restaurant.city }} &bull; {{ restaurant.phone }}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('orders.order_menu', slug=restaurant.slug) }}" class="btn-df-secondary" style="background:rgba(255,255,255,0.12);color:#FAF9F6;border-color:rgba(255,255,255,0.3);">Order Food</a>
+      <a href="{{ url_for('reservations.reserve_page', slug=restaurant.slug) }}" class="btn-df-accent">Reserve a Table</a>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    <h2 class="df-h2 mb-3">Menu</h2>
+    {% if items %}
+      <div class="row g-3">
+        {% for item in items %}
+          <div class="col-12 col-sm-6">
+            <div class="df-card h-100" style="overflow:hidden;">
+              {% if item.image_url %}
+                <img src="{{ item.image_url }}" alt="{{ item.name }}" style="width:100%;height:135px;object-fit:cover;">
+              {% endif %}
+              <div class="df-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <h3 class="df-h3 m-0">{{ item.name }}</h3>
+                  <div class="text-end tabular-nums">
+                    <span class="fw-bold">&#8377;{{ "%.2f"|format(item.effective_price) }}</span>
+                    {% if item.discount_price %}
+                      {% set pct_off = (((item.price - item.discount_price) / item.price) * 100) | round(0) | int %}
+                      <div class="df-small">
+                        <span class="text-decoration-line-through">&#8377;{{ "%.2f"|format(item.price) }}</span>
+                        <span class="df-badge df-badge-warning ms-1">{{ pct_off }}% OFF</span>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="df-small mb-1">{{ item.veg_type.replace('_', '-') }} &bull; {{ item.category.name }} &bull; {{ item.prep_time_min }} min</div>
+                {% if item.description %}<p class="small text-muted m-0">{{ item.description }}</p>{% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="df-empty">Menu items will be published soon.</div>
+    {% endif %}
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="df-card mb-3">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-2">Reservation Policy</h2>
+        <ul class="list-unstyled df-small m-0 d-flex flex-column gap-1">
+          <li>Dining duration: <strong>{{ restaurant.default_reservation_duration_min }} min</strong></li>
+          <li>Guests allowed: <strong>{{ restaurant.min_guests }}–{{ restaurant.max_guests }}</strong></li>
+          <li>Confirmation: <strong>{{ 'Instant Auto-Confirm' if restaurant.auto_confirm_reservations else 'Owner Approval' }}</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="df-card">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-2">Opening Hours</h2>
+        {% set day_names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
+        {% if hours %}
+          <ul class="list-unstyled df-small m-0 d-flex flex-column gap-1 tabular-nums">
+            {% for h in hours %}
+              <li class="d-flex justify-content-between">
+                <span>{{ day_names[h.day_of_week] }}</span>
+                <span>{{ 'Closed' if h.is_closed else h.open_time.strftime('%H:%M') + ' – ' + h.close_time.strftime('%H:%M') }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="df-small m-0">Standard daily hours apply.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="df-card mt-3">
+      <div class="df-card-body">
+        <h2 class="df-h3 mb-2">Leave a Review</h2>
+        {% if current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('reviews.submit_review', slug=restaurant.slug) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-2">
+              <label class="form-label df-label" for="rating">Rating</label>
+              <select name="rating" id="rating" class="form-select df-input" required>
+                <option value="5">5 – Excellent</option>
+                <option value="4">4 – Good</option>
+                <option value="3">3 – Average</option>
+                <option value="2">2 – Poor</option>
+                <option value="1">1 – Bad</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <textarea name="comment" rows="2" class="form-control df-input" placeholder="Share your dining experience..."></textarea>
+            </div>
+            <button type="submit" class="btn-df-primary w-100" style="min-height:36px;">Submit Review</button>
+          </form>
+        {% else %}
+          <p class="df-small mb-2">Sign in to share your rating and review.</p>
+          <a href="{{ url_for('auth.login') }}" class="btn-df-secondary w-100" style="min-height:34px;">Sign in</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
